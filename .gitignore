@@ -1,0 +1,84 @@
+# Created by venv; see https://docs.python.org/3/library/venv.html
+
+# Virtual Environment
+venv/
+.venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# VS Code
+.vscode/
+
+# JetBrains IDEs
+.idea/
+
+# Environment Variables
+.env
+.env.local
+
+# Logs
+logs/
+*.log
+
+# Temporary Files
+temp/
+tmp/
+*.tmp
+
+# Build Files
+build/
+dist/
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# PDF Inputs (optional)
+pdf_processing/test_pdf/
+
+# Extracted Pages
+pdf_processing/pages/
+
+# Generated Videos
+output/
+videos/
+renders/
+
+# AI Model Files
+models/
+checkpoints/
+weights/
+*.ckpt
+*.pt
+*.pth
+*.onnx
+*.safetensors
+
+# Cache
+.cache/
+huggingface/
+hf_cache/
+
+# FFmpeg Outputs
+*.mp4
+*.mov
+*.avi
+*.mkv
+
+# Extracted Audio
+*.wav
+*.mp3
+*.aac
+
+# Generated Images
+*.png
+*.jpg
+*.jpeg
