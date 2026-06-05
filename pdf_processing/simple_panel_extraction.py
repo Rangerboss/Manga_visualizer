@@ -1,25 +1,30 @@
 import cv2
 import os
 from pathlib import Path
+import easyocr
 
 
-def extract_panels_from_folder(
+def extract_panels_and_text(
     input_folder,
-    output_folder="panels",
-    min_panel_area=50000
+    output_folder="extracted_panels",
+    min_panel_area=50000,
+    language="en"
 ):
     """
-    Extract manga/comic panels from all images in a folder.
+    Extract manga panels and OCR text from each panel.
 
     Args:
-        input_folder (str): Folder containing manga pages.
-        output_folder (str): Folder where extracted panels will be saved.
-        min_panel_area (int): Minimum contour area to consider a panel.
+        input_folder: Folder containing page images.
+        output_folder: Output folder.
+        min_panel_area: Minimum contour area to be considered a panel.
+        language: OCR language ("en", "ja", etc.)
     """
 
-    os.makedirs(output_folder, exist_ok=True)
+    reader = easyocr.Reader([language])
 
     image_extensions = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
+
+    os.makedirs(output_folder, exist_ok=True)
 
     for image_file in sorted(Path(input_folder).iterdir()):
 
@@ -31,16 +36,27 @@ def extract_panels_from_folder(
         img = cv2.imread(str(image_file))
 
         if img is None:
-            print(f"Could not read {image_file.name}")
+            print(f"Failed to load {image_file}")
             continue
 
         gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 
         _, thresh = cv2.threshold(
             gray,
-            220,
+            0,
             255,
-            cv2.THRESH_BINARY
+            cv2.THRESH_BINARY + cv2.THRESH_OTSU
+        )
+
+        kernel = cv2.getStructuringElement(
+            cv2.MORPH_RECT,
+            (5, 5)
+        )
+
+        thresh = cv2.morphologyEx(
+            thresh,
+            cv2.MORPH_CLOSE,
+            kernel
         )
 
         contours, _ = cv2.findContours(
@@ -57,12 +73,12 @@ def extract_panels_from_folder(
             )
         )
 
-        page_output = os.path.join(
+        page_folder = os.path.join(
             output_folder,
             image_file.stem
         )
 
-        os.makedirs(page_output, exist_ok=True)
+        os.makedirs(page_folder, exist_ok=True)
 
         panel_index = 0
 
@@ -76,19 +92,40 @@ def extract_panels_from_folder(
             panel = img[y:y+h, x:x+w]
 
             panel_path = os.path.join(
-                page_output,
+                page_folder,
                 f"panel_{panel_index:03d}.png"
             )
 
             cv2.imwrite(panel_path, panel)
 
+            # OCR
+            results = reader.readtext(panel)
+
+            extracted_text = "\n".join(
+                result[1]
+                for result in results
+            )
+
+            text_path = os.path.join(
+                page_folder,
+                f"panel_{panel_index:03d}.txt"
+            )
+
+            with open(
+                text_path,
+                "w",
+                encoding="utf-8"
+            ) as f:
+                f.write(extracted_text)
+
             panel_index += 1
 
-        print(f"Saved {panel_index} panels from {image_file.name}")
+        print(f"Saved {panel_index} panels")
 
 
-# Example usage
-extract_panels_from_folder(
+# Example
+extract_panels_and_text(
     input_folder="pdf_processing/pages",
-    output_folder="pdf_processing/panels"
+    output_folder="pdf_processing/panels",
+    language="en"
 )
